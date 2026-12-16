@@ -64,8 +64,6 @@
   .stack{ display:flex; flex-direction:column; gap:12px; }
   .rules{ margin-top:18px; text-align:left; color:var(--dim); font-size:13.5px; line-height:1.75; }
   .rules b{ color:var(--text); }
-  .home-foot{ margin-top:16px; }
-  .link-btn{ background:none; color:var(--dim); font-size:13px; text-decoration:underline; padding:10px; min-height:40px; }
   .status-line{ min-height:22px; margin-top:12px; font-size:14px; color:var(--accent); font-weight:700; }
 
   /* ---------- lobby ---------- */
@@ -233,9 +231,6 @@
         · 시작부터 증강 1개, 라운드마다 쌓여서 최대 3개<br/>
         · 먼저 2라운드를 이기면 최종 우승, 빈자리는 봇이 채움
       </div>
-    </div>
-    <div class="home-foot">
-      <button id="btn-download" class="link-btn">이 게임을 HTML 파일로 저장해서 친구한테 보내기</button>
     </div>
   </section>
 
@@ -1404,17 +1399,6 @@ $('btn-rematch').addEventListener('click', function(){
   broadcastState();
   enterLobby();
 });
-$('btn-download').addEventListener('click', function(){
-  var html = '<!doctype html>\n' + document.documentElement.outerHTML;
-  var blob = new Blob([html], { type:'text/html;charset=utf-8' });
-  var a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'ALKKAGI-ARENA.html';
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
-  toast('HTML 파일로 저장했어. 친구한테 보내거나 깃허브 페이지에 올리면 돼!');
-});
-
 /* 주소 해시에 방 코드가 있으면 미리 채우기 (#ABCDE 또는 #room=ABCDE) */
 (function(){
   var h = location.hash.replace('#','');

@@ -116,8 +116,11 @@
   /* ---------- game ---------- */
   .game{ display:grid; grid-template-columns:1fr; gap:14px; align-items:start; }
   @media(min-width:920px){ .game{ grid-template-columns:minmax(0,1fr) 320px; } }
-  .board-wrap{ position:relative; max-width:min(92vw, calc(100dvh - 190px), 760px); margin:0 auto; width:100%; }
-  @media(max-width:919px){ .board-wrap{ max-width:min(94vw, 560px); } }
+  .board-col{ display:flex; flex-direction:column; gap:10px; width:100%;
+    max-width:min(92vw, calc(100dvh - 280px), 760px); margin:0 auto; }
+  @media(max-width:919px){ .board-col{ max-width:min(94vw, 560px); } }
+  .board-wrap{ position:relative; width:100%; }
+  #aim-hint:empty{ display:none; }
   canvas#board{ width:100%; aspect-ratio:1; display:block; border-radius:24px; touch-action:none;
     background:radial-gradient(circle at 50% 42%, #1a2650 0%, #101838 55%, #0a0f28 100%);
     border:1px solid var(--line); box-shadow:0 24px 50px rgba(0,0,0,.45); }
@@ -272,6 +275,7 @@
       <span class="timer-num" id="timer-num"></span>
     </div>
     <div class="game">
+      <div class="board-col">
       <div class="board-wrap">
         <canvas id="board" width="760" height="760"></canvas>
         <div id="banner" class="overlay banner" hidden>
@@ -302,11 +306,12 @@
           </div>
         </div>
       </div>
+      <button id="btn-ready" class="btn btn-primary ready-btn">준비 완료</button>
+      <p class="hint-text" id="aim-hint" style="margin:0;text-align:center">내 말을 눌러서 뒤로 당기면 조준돼</p>
+      </div>
       <aside class="side">
         <div class="round-info" id="round-info"></div>
         <div id="seat-list" class="stack" style="gap:9px"></div>
-        <button id="btn-ready" class="btn btn-primary ready-btn">준비 완료</button>
-        <p class="hint-text" id="aim-hint" style="margin:0;text-align:center">내 말을 눌러서 뒤로 당기면 조준돼</p>
         <button id="btn-leave-game" class="btn btn-ghost">나가기</button>
       </aside>
     </div>
@@ -324,7 +329,7 @@ var SEAT_CAMP   = ['남쪽', '서쪽', '북쪽', '동쪽'];
 var SEAT_ANGLE  = [Math.PI/2, Math.PI, -Math.PI/2, 0]; // 남 서 북 동
 var BOT_NAMES   = ['봇 돌쇠', '봇 맹구', '봇 철수', '봇 영희'];
 var END_MODES = {
-  shrink:  { name:'보드 축소 서든데스', desc:'6번째 발사부터 보드가 점점 줄어들어. 가장자리에 버티면 떨어져.' },
+  shrink:  { name:'보드 축소 서든데스', desc:'6번째 발사부터 보드가 점점 줄어든다. 가장자리에 버티면 떨어진다.' },
   shots:   { name:'발사 횟수 제한', desc:'12번 쏘고 남은 말이 제일 많은 사람이 라운드 승리.' },
   survive: { name:'마지막 생존', desc:'제한 없이 마지막까지 말이 남은 사람이 라운드 승리.' }
 };
@@ -340,14 +345,14 @@ var ICONS = {
 };
 function augIcon(id){ return '<svg viewBox="0 0 40 40" aria-hidden="true">' + ICONS[id] + '</svg>'; }
 var AUGS = {
-  giant:    { name:'거대화', scope:'piece',  desc:'말이 커지고 무거워져. 잘 안 밀리고 부딪히는 힘이 세져.' },
-  explosion:{ name:'폭발',   scope:'piece',  desc:'이 말이 처음 부딪힐 때 주변 말을 밀어내는 폭발이 터져.' },
-  magnet:   { name:'자석',   scope:'piece',  desc:'발사 중 주변 상대 말을 이 말 쪽으로 끌어당겨.' },
-  split:    { name:'분열',   scope:'piece',  desc:'이 말을 쏘면 작은 복제 말 2개가 같이 날아가.' },
-  heavy:    { name:'철벽',   scope:'piece',  desc:'엄청 무거워져서 거의 안 밀려. 대신 멀리 못 가.' },
-  boost:    { name:'추진',   scope:'piece',  desc:'이 말을 쏠 때 속도가 45% 빨라져.' },
-  slippery: { name:'미끄럼', scope:'piece',  desc:'마찰이 적어서 훨씬 멀리 미끄러져 가.' },
-  peek:     { name:'엿보기', scope:'player', desc:'상대가 조준한 방향이 보여. 예측 싸움에서 유리해져.' }
+  giant:    { name:'거대화', scope:'piece',  desc:'말이 커지고 무거워진다. 잘 안 밀리고 부딪히는 힘이 세진다.' },
+  explosion:{ name:'폭발',   scope:'piece',  desc:'이 말이 처음 부딪힐 때 주변 말을 밀어내는 폭발이 터진다.' },
+  magnet:   { name:'자석',   scope:'piece',  desc:'발사 중 주변 상대 말을 이 말 쪽으로 끌어당긴다. 한 번 붙은 말은 그 발사에서 다시 끌려오지 않는다.' },
+  split:    { name:'분열',   scope:'piece',  desc:'이 말을 쏘면 작은 복제 말 2개가 같이 날아간다.' },
+  heavy:    { name:'철벽',   scope:'piece',  desc:'엄청 무거워져서 거의 안 밀린다. 대신 멀리 못 간다.' },
+  boost:    { name:'추진',   scope:'piece',  desc:'이 말을 쏠 때 속도가 45% 빨라진다.' },
+  slippery: { name:'미끄럼', scope:'piece',  desc:'마찰이 적어서 훨씬 멀리 미끄러져 간다.' },
+  peek:     { name:'엿보기', scope:'player', desc:'상대가 조준한 방향이 보인다. 예측 싸움에서 유리해진다.' }
 };
 var AUG_IDS = Object.keys(AUGS);
 
@@ -890,6 +895,7 @@ function guestOnMessage(msg){
 /* ================= 물리 시뮬레이션 (전원 동일 계산) ================= */
 function startSim(shots){
   sim.running = true; sim.t = 0; sim.effects = []; sim.exploded = {};
+  sim.magnetTouched = {}; sim.magnetPull = {};
   myAim = null; drag = null; peekData = {};
   shots.forEach(function(sh){
     var p = pieceOf(sh.seat, sh.piece);
@@ -911,13 +917,18 @@ function startSim(shots){
 }
 function stepPhysics(dt){
   var ps = G.pieces.filter(function(p){ return p.alive && !p.falling; });
-  // 자석
+  // 자석: 상대 말마다 한 번만, 최대 0.8초까지만 끌어당긴다.
+  // 한 번 자석 말에 붙은 말은 이번 발사에서 다시 끌려오지 않아서
+  // 끌고 오고 → 밀려나고 → 다시 끌려오는 무한 반복이 생기지 않는다.
   ps.forEach(function(p){
     if (!p.flags.magnet) return;
     ps.forEach(function(q){
       if (q.seat === p.seat) return;
+      var key = p.seat + ':' + p.idx + '>' + q.seat + ':' + q.idx + (q.temp ? 't' : '');
+      if (sim.magnetTouched[key] || (sim.magnetPull[key] || 0) >= 0.8) return;
       var d = dist(p.x,p.y,q.x,q.y);
       if (d > 1 && d < 155){
+        sim.magnetPull[key] = (sim.magnetPull[key] || 0) + dt;
         var f = 330 * (1 - d/155) / Math.sqrt(q.m);
         q.vx += (p.x-q.x)/d * f * dt;
         q.vy += (p.y-q.y)/d * f * dt;
@@ -936,6 +947,10 @@ function stepPhysics(dt){
     var dx = b.x-a.x, dy = b.y-a.y;
     var d = Math.sqrt(dx*dx + dy*dy), min = a.r + b.r;
     if (d === 0 || d >= min) continue;
+    if (a.flags.magnet && b.seat !== a.seat)
+      sim.magnetTouched[a.seat + ':' + a.idx + '>' + b.seat + ':' + b.idx + (b.temp ? 't' : '')] = true;
+    if (b.flags.magnet && a.seat !== b.seat)
+      sim.magnetTouched[b.seat + ':' + b.idx + '>' + a.seat + ':' + a.idx + (a.temp ? 't' : '')] = true;
     var nx = dx/d, ny = dy/d, overlap = min - d;
     var totalM = a.m + b.m;
     a.x -= nx * overlap * (b.m/totalM); a.y -= ny * overlap * (b.m/totalM);
